@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>DKCC - Official Website</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin:0; font-family: Arial; background:#0f172a; color:white; }
+    header { background:#020617; padding:20px; text-align:center; }
+    h1 { margin:0; color:#38bdf8; }
+    nav { display:flex; justify-content:center; gap:15px; background:#111827; padding:12px; }
+    nav a { color:white; text-decoration:none; }
+    section { padding:20px; }
+    .card { background:#1e293b; padding:15px; margin:10px 0; border-radius:12px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+    .player-card { background:#334155; padding:10px; border-radius:10px; text-align:center; }
+    .player-card img { width:80px; height:80px; border-radius:50%; object-fit:cover; }
+    button { margin-top:5px; }
+    input { width:90%; padding:8px; margin:5px; border-radius:5px; border:none; }
+    .admin { display:none; }
+    img.banner { max-width:200px; display:block; margin:auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>DKCC</h1>
+  <p>Doddakannelli Cricket Club</p>
+</header>
+
+<nav>
+  <a href="#players">Players</a>
+  <a href="#matches">Matches</a>
+  <a href="#points">Points Table</a>
+  <a href="#gallery">Gallery</a>
+  <a href="#contact">Contact</a>
+  <a href="#admin">Admin</a>
+</nav>
+
+<section>
+  <img src="poster.png" class="banner">
+</section>
+
+<section id="players" class="card">
+  <h2>Players</h2>
+  <div id="playerList" class="grid"></div>
+</section>
+
+<section id="matches" class="card">
+  <h2>Matches</h2>
+  <div id="matchList"></div>
+</section>
+
+<section id="points" class="card">
+  <h2>Points Table</h2>
+  <div id="pointsList"></div>
+</section>
+
+<section id="gallery" class="card">
+  <h2>Gallery</h2>
+  <div id="galleryList" class="grid"></div>
+</section>
+
+<section id="contact" class="card">
+  <h2>Contact</h2>
+  <p>dkcc_official.com</p>
+</section>
+
+<section id="admin" class="card">
+  <h2>Admin Panel</h2>
+  <input type="password" id="pass" placeholder="Enter Password">
+  <button onclick="login()">Login</button>
+
+  <div class="admin" id="adminPanel">
+
+    <h3>Add Player</h3>
+    <input id="pname" placeholder="Name">
+    <input id="prole" placeholder="Role">
+    <input type="file" id="pimg">
+    <button onclick="addPlayer()">Add</button>
+
+    <h3>Add Match</h3>
+    <input id="mname" placeholder="Match details">
+    <button onclick="addMatch()">Add</button>
+
+    <h3>Add Points</h3>
+    <input id="team" placeholder="Team name">
+    <input id="pts" placeholder="Points">
+    <button onclick="addPoints()">Add</button>
+
+    <h3>Add Photo</h3>
+    <input type="file" id="photo">
+    <button onclick="addPhoto()">Add</button>
+
+  </div>
+</section>
+
+<footer>© 2026 DKCC</footer>
+
+<script>
+let players = JSON.parse(localStorage.getItem('players')) || [];
+let matches = JSON.parse(localStorage.getItem('matches')) || [];
+let photos = JSON.parse(localStorage.getItem('photos')) || [];
+let points = JSON.parse(localStorage.getItem('points')) || [];
+
+function render(){
+  document.getElementById('playerList').innerHTML =
+    players.map((p,i) => `
+      <div class='player-card'>
+        <img src='${p.img}'><br>
+        ${p.name}<br>${p.role}
+        <button onclick="delPlayer(${i})">Delete</button>
+      </div>`).join('');
+
+  document.getElementById('matchList').innerHTML =
+    matches.map((m,i) => `<div class='card'>${m} <button onclick="delMatch(${i})">X</button></div>`).join('');
+
+  document.getElementById('pointsList').innerHTML =
+    points.map((p,i) => `<div class='card'>${p.team} - ${p.pts} pts <button onclick="delPoints(${i})">X</button></div>`).join('');
+
+  document.getElementById('galleryList').innerHTML =
+    photos.map((p,i) => `<div><img src='${p}' width='100%'><button onclick="delPhoto(${i})">Delete</button></div>`).join('');
+}
+
+function addPlayer(){
+  let file = document.getElementById('pimg').files[0];
+  let reader = new FileReader();
+  reader.onload = function(e){
+    players.push({name:pname.value, role:prole.value, img:e.target.result});
+    localStorage.setItem('players', JSON.stringify(players));
+    render();
+  }
+  if(file) reader.readAsDataURL(file);
+}
+
+function addMatch(){
+  matches.push(mname.value);
+  localStorage.setItem('matches', JSON.stringify(matches));
+  render();
+}
+
+function addPoints(){
+  points.push({team:team.value, pts:pts.value});
+  localStorage.setItem('points', JSON.stringify(points));
+  render();
+}
+
+function addPhoto(){
+  let file = document.getElementById('photo').files[0];
+  let reader = new FileReader();
+  reader.onload = function(e){
+    photos.push(e.target.result);
+    localStorage.setItem('photos', JSON.stringify(photos));
+    render();
+  }
+  if(file) reader.readAsDataURL(file);
+}
+
+function delPlayer(i){ players.splice(i,1); localStorage.setItem('players',JSON.stringify(players)); render();}
+function delMatch(i){ matches.splice(i,1); localStorage.setItem('matches',JSON.stringify(matches)); render();}
+function delPhoto(i){ photos.splice(i,1); localStorage.setItem('photos',JSON.stringify(photos)); render();}
+function delPoints(i){ points.splice(i,1); localStorage.setItem('points',JSON.stringify(points)); render();}
+
+function login(){
+  if(pass.value==="dkcc123"){
+    document.getElementById('adminPanel').style.display='block';
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
